@@ -8,7 +8,7 @@
     {
       "name": "claude-code-expense",
       "source": "./claude-code-expense",
-      "description": "Fills out a Concur expense report from a Claude Code receipt PDF saved to the Reimbursement folder. Stops before Submit for manual approval."
+      "description": "Fills out a Concur expense report from a recurring subscription receipt PDF. Your company/team defaults are set once via /expense-setup. Stops before Submit for manual approval."
     }
   ]
 }

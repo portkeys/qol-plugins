@@ -1,176 +1,178 @@
-# claude-code-expense-plugin
+# claude-code-expense
 
-A Claude Code plugin that fills out a Concur expense report for your monthly Claude Code subscription. Built for Outside Interactive employees.
+A Claude Code plugin that fills out a **Concur** expense report for a recurring
+subscription receipt — Claude Code, or anything else you expense monthly.
 
-> This is the first plugin in `qol-plugins` — a personal collection of quality-of-life Claude Code plugins. Sharing it because anyone on the team who expenses Claude Code every month can use it as-is.
+> The first plugin in `qol-plugins`, a small collection of quality-of-life
+> Claude Code plugins.
 
-You save the receipt PDF to a folder. You run one slash command. Claude drives Concur in a browser, fills out all form fields, attaches the PDF, and stops just before Submit so you can review and click **Submit Report** yourself.
+You save the receipt PDF to a folder. You run one slash command. Claude drives
+Concur in a browser, fills out every form field, attaches the PDF, and stops
+just before Submit so you review and click **Submit Report** yourself.
 
 No Gmail access. No OAuth. No scheduling. No corporate-IT friction.
 
-## What it does
-
-When you run `/submit-claude-expense` in Claude Code, it:
-
-1. Finds the most recent unprocessed receipt PDF in `~/Documents/Outside/Reimbursement`
-2. Extracts **Amount** and **Service Start Date** from the PDF using the pdf skill
-3. Renames the file to the canonical form `Receipt-Claude-<Month><Year>.pdf`
-4. Opens Concur in a Playwright-controlled Chrome browser (with persistent login)
-5. Creates the expense report `Claude Code for <Month> <Year>` with Entity `Outside Interactive`
-6. Adds a Software expense line item with Vendor Description `Anthropic - Claude Code subscription`, Service Schedule `Service (prepaid)`, and Amount/Transaction Date/Service Start Date filled from the PDF
-7. Attaches the PDF as the receipt
-8. **Stops before clicking Submit Report** — you review everything and click Submit yourself
-
-### A note for non-Labs teammates
-
-The slash command is pre-filled with the Labs team's Concur defaults for **Category** (`7000 - Foundational Services & Labs (360)`), **Brand** (`Foundational Services & Labs (FS&L)`), and **Department** (`235 - Labs`). On your first run, if Concur auto-populates these fields with different values for your team, the plugin will **stop and ask you** what to set them to instead of guessing. Tell it your team's correct values once and it'll fill them in for that run. If you want to make your team's values the permanent defaults, edit `claude-code-expense/commands/submit-claude-expense.md` (Step 6) and run `/reload-plugins`.
-
-## File layout
-
-This package is structured as a Claude Code **plugin marketplace** containing a single plugin. That's the pattern Claude Code requires for installing local plugins from disk.
-
-```
-claude-code-expense-plugin/                        # The marketplace folder (drop this anywhere)
-├── .claude-plugin/
-│   └── marketplace.json                           # Marketplace manifest (name: qol-plugins)
-├── claude-code-expense/                           # The plugin itself
-│   ├── .claude-plugin/
-│   │   └── plugin.json                            # Plugin manifest (name: claude-code-expense)
-│   ├── .mcp.json                                  # Registers the Playwright MCP server
-│   └── commands/
-│       └── submit-claude-expense.md               # The /submit-claude-expense slash command
-└── README.md                                      # This file
-```
+**Nothing is hard-coded to any company or team.** On first run the plugin
+interviews you once, saves your answers to
+`~/.claude-code-expense/config.json`, and reuses them every month after that.
 
 ## Prerequisites
 
 - macOS
 - [Claude Code](https://docs.claude.com/en/docs/claude-code) installed (`claude` in `$PATH`)
 - Node.js 18+ (for `npx` to launch the Playwright MCP server)
-- Access to Concur via your company's Google Workspace SSO
+- An SAP Concur account you can sign into in a browser
 
-## Installation
+## Install
 
-### 1. Make sure the receipts folder exists
-
-```bash
-mkdir -p ~/Documents/Outside/Reimbursement
-```
-
-### 2. Add the marketplace to Claude Code
-
-Open Claude Code from any directory:
-
-```bash
-claude
-```
-
-Then at the Claude Code prompt, add the marketplace directly from GitHub:
+At the Claude Code prompt, from any directory:
 
 ```
 /plugin marketplace add portkeys/qol-plugins
-```
-
-Claude Code will clone the repo, read `.claude-plugin/marketplace.json`, and register the marketplace under the name **`qol-plugins`**.
-
-### 3. Install the plugin from the marketplace
-
-Still inside Claude Code:
-
-```
 /plugin install claude-code-expense@qol-plugins
 ```
 
-The `@qol-plugins` suffix tells Claude Code which marketplace to install from. This enables the plugin, which:
+No restart needed. If the slash commands don't appear, run `/reload-plugins`.
 
-- Registers the `/submit-claude-expense` slash command
-- Auto-starts the Playwright MCP server from `.mcp.json`
-
-You do NOT need to restart Claude Code. The slash command should be available immediately. If it isn't, run `/reload-plugins`.
-
-To pick up future updates to this plugin, run `/plugin marketplace update qol-plugins` at the Claude Code prompt — Claude Code will pull the latest from GitHub.
-
-### 4. First-time Concur login inside the Playwright Chrome profile
-
-The Playwright MCP is configured to use a persistent Chrome user data directory at:
+## Set up (once)
 
 ```
-~/Library/Application Support/claude-code-playwright-profile
+/expense-setup
 ```
 
-This is a **separate** Chrome profile from your everyday browser. You need to sign into Concur in it **once** so cookies are stored for subsequent runs.
+Claude asks you a short list of questions and writes your answers to
+`~/.claude-code-expense/config.json`:
 
-Save any PDF (the current month's Anthropic receipt works, or any test PDF) to `~/Documents/Outside/Reimbursement` to give the first run something to process. Then at the Claude Code prompt:
+| What it asks | Example | Notes |
+|---|---|---|
+| Receipts folder | `~/Documents/Reimbursement` | Created for you if missing |
+| Vendor / product | `Anthropic - Claude Code subscription` | Goes in Vendor Description |
+| Receipt filename prefix | `Receipt-Claude` | Marks a receipt as processed |
+| Report name template | `Claude Code for {month} {year}` | `{month}` `{year}` `{vendor}` |
+| Concur URL | `https://www.concursolutions.com/` | Your tenant if different |
+| Entity | *copy from your Concur dropdown* | |
+| Expense Type | `Software` | |
+| Service Schedule | `Service (prepaid)` | Blank if your tenant lacks it |
+| Currency | `US, Dollar (USD)` | |
+| Category / Brand / Department / Project ID | `auto` | See below |
+
+**The coding fields.** Category, Brand, Department and Project ID differ per
+team and are the usual reason a shared expense automation breaks. Three answers
+are accepted:
+
+- **`auto`** (recommended) — accept whatever Concur auto-populates for your
+  team. Correct for most people. If Concur leaves a required field empty, the
+  plugin stops and asks rather than guessing, then offers to save your answer.
+- **an exact string** — pin the value, and correct Concur if it populates
+  something else.
+- **blank** — leave the field empty.
+
+The config lives **outside** the plugin directory, so
+`/plugin marketplace update qol-plugins` never overwrites it. Re-run
+`/expense-setup` any time to change an answer — it will offer to edit just the
+fields you name.
+
+## First run
+
+Save any receipt PDF to your receipts folder, then:
 
 ```
 /submit-claude-expense
 ```
 
-When Playwright opens Chrome and lands on the Concur login page, **manually complete Google SSO** including 2FA. Once you're in, Claude will continue the workflow and cookies will be persisted to the profile. Future runs will reuse them.
+The plugin uses a **separate** Chrome profile at
+`~/Library/Application Support/claude-code-playwright-profile`, so it never
+touches your everyday browser. On the first run Chrome opens on the Concur login
+page — **complete SSO / 2FA manually**. Cookies persist, so future runs go
+straight through. When the session eventually expires (typically 30–90 days),
+the run pauses and asks you to sign in again.
 
-If Concur SSO expires later (typically every 30–90 days), the next run will pause with a "Concur session expired" message — just sign in interactively once when that happens.
+If you skip `/expense-setup`, the first `/submit-claude-expense` runs the
+interview for you and then continues in the same session.
 
 ## Monthly workflow
 
-From month two onward, the flow is:
+1. Receipt email arrives (for Claude Code: the 4th of each month, from
+   `invoice+statements@mail.anthropic.com`)
+2. Save the PDF attachment to your receipts folder — any filename is fine
+3. `claude` → `/submit-claude-expense`
+4. Review the draft report in Concur and click **Submit Report**
 
-1. Receipt email arrives from `invoice+statements@mail.anthropic.com` (typically the 4th of each month)
-2. Click the attached PDF and save it to `~/Documents/Outside/Reimbursement` (any filename is fine)
-3. Open a terminal and run:
-   ```bash
-   claude
-   ```
-4. At the Claude Code prompt:
-   ```
-   /submit-claude-expense
-   ```
-5. Watch Claude fill out Concur, review the draft report, click **Submit Report** in your browser when satisfied
+Roughly 30 seconds a month.
 
-Total user effort per month: ~30 seconds.
+## What it does, step by step
+
+1. Finds the most recent **unprocessed** PDF in your receipts folder
+2. Extracts **Amount**, **Service Start Date**, **Service End Date** via the pdf skill
+3. Renames the file to `<prefix>-<Month><Year>.pdf` — this is the idempotency guard
+4. Opens Concur in the Playwright-controlled Chrome profile
+5. Creates the report using your report-name template and Entity
+6. Adds one expense line item from your config plus the values from the PDF
+7. Attaches the PDF as the receipt and saves the line item
+8. **Stops before Submit** — always, non-negotiable
+
+## File layout
+
+```
+qol-plugins/                                  # marketplace root
+├── .claude-plugin/marketplace.json
+├── claude-code-expense/
+│   ├── .claude-plugin/plugin.json
+│   ├── .mcp.json                             # Playwright MCP server
+│   └── commands/
+│       ├── expense-setup.md                  # /expense-setup
+│       └── submit-claude-expense.md          # /submit-claude-expense
+└── README.md
+```
+
+Both commands are plain markdown. Edit them freely and run `/reload-plugins`.
 
 ## Troubleshooting
 
-**`/submit-claude-expense` isn't showing up after install**
-Run `/reload-plugins` at the Claude Code prompt. If that doesn't work, check that the plugin is enabled with `/plugin` and look for `claude-code-expense` in the list.
+**Slash commands don't show up** — `/reload-plugins`. Then check `/plugin` lists
+`claude-code-expense` as enabled.
 
-**Marketplace add failed**
-Make sure you can reach GitHub from your terminal (`gh auth status` or `git ls-remote https://github.com/portkeys/qol-plugins`). If you're behind a corporate proxy that blocks GitHub, you may need to clone manually and use a local path instead:
+**Marketplace add failed** — confirm you can reach GitHub
+(`git ls-remote https://github.com/portkeys/qol-plugins`). Behind a proxy, clone
+manually and add the local path:
 ```bash
 git clone https://github.com/portkeys/qol-plugins ~/claude-plugins/qol-plugins
 ```
-Then inside Claude Code: `/plugin marketplace add ~/claude-plugins/qol-plugins`.
+then `/plugin marketplace add ~/claude-plugins/qol-plugins`.
 
-**"No PDF found in ~/Documents/Outside/Reimbursement"**
-You haven't saved the receipt yet. Download the PDF attachment from the Anthropic receipt email and save it to that folder, then re-run.
+**"No PDF found"** — save the receipt to the folder shown in your config.
 
-**"A receipt for <Month> <Year> was already processed"**
-A file named `Receipt-Claude-<Month><Year>.pdf` already exists in the folder. This is the idempotency guard — it assumes that month's Concur report was already created in a prior run. If you want to force re-processing, delete or rename the existing PDF first, then re-run.
+**"A receipt for <Month> <Year> was already processed"** — the idempotency guard.
+A file named `<prefix>-<Month><Year>.pdf` exists, so that month's report was
+probably already created. Delete or rename it to force a re-run.
 
-**"Concur session expired"**
-Sign into Concur in the Playwright Chrome window that opened, then re-run `/submit-claude-expense`. Your session will persist for the next several months.
+**"Concur session expired"** — sign in inside the Chrome window that opened,
+then re-run.
 
-**PDF parsing returned wrong values**
-Open the PDF and check the Amount and Service Start Date. Update `claude-code-expense/commands/submit-claude-expense.md` with any field name adjustments the pdf skill needs. Run `/reload-plugins` after editing.
+**Wrong Category / Brand / Department** — run `/expense-setup`, choose "change a
+few fields", and pin the exact strings from your Concur dropdowns.
 
-**Concur UI has changed (button moved, field renamed, new required field)**
-Update the field list in Step 6 of `claude-code-expense/commands/submit-claude-expense.md` to match the new UI. The command is just a markdown file — edit it freely, then `/reload-plugins`.
+**Concur UI changed** — edit Step 5/6 of
+`claude-code-expense/commands/submit-claude-expense.md` to match, then
+`/reload-plugins`. A PR is welcome so everyone gets the fix.
 
-**A run created a partial report in Concur but crashed**
-Concur has no rollback. Delete the half-created report in Concur, then re-run `/submit-claude-expense`. The PDF may or may not have been renamed to the canonical form — if it was, rename it back to anything else (or delete the canonical file) before re-running, so the idempotency guard doesn't block you.
+**A run created a partial report and crashed** — Concur has no rollback. Delete
+the half-created report in Concur. If the PDF was already renamed to the
+canonical form, rename it back before re-running.
 
-## Uninstalling
-
-At the Claude Code prompt:
+## Uninstall
 
 ```
 /plugin uninstall claude-code-expense@qol-plugins
 /plugin marketplace remove qol-plugins
 ```
 
-The saved receipt PDFs in `~/Documents/Outside/Reimbursement/` and the Playwright profile in `~/Library/Application Support/claude-code-playwright-profile` are left untouched. Delete those manually for a full cleanup.
+Your receipts, your config at `~/.claude-code-expense/`, and the Playwright
+profile are left in place — delete those manually for a full cleanup.
 
-## Contributing / editing the plugin
+## Contributing
 
-If you spot a bug (Concur UI changed, PDF parsing broke, etc.), open an issue or PR on [portkeys/qol-plugins](https://github.com/portkeys/qol-plugins). The slash command is just a markdown file at `claude-code-expense/commands/submit-claude-expense.md` — fixes are usually small text edits.
-
-After a change is merged, everyone who has the marketplace installed can pick it up with `/plugin marketplace update qol-plugins`.
+Issues and PRs welcome at
+[portkeys/qol-plugins](https://github.com/portkeys/qol-plugins). Both commands
+are markdown files; most fixes are small text edits. After a merge, everyone
+picks it up with `/plugin marketplace update qol-plugins`.
