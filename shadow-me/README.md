@@ -80,15 +80,23 @@ shadow-me/
 ├── templates/rubric.md
 ├── hooks/hooks.json                # read-only guard, only for the gatekeeper
 ├── scripts/gatekeeper-guard.sh
-└── tests/                          # guard tests + sample rubric, evidence and decisions
+├── examples/                       # a filled-in rubric, evidence bundles and a decision log (fictional user "Sam")
+└── tests/                          # read-only guard tests, for contributors
 ```
 
-## Test
+## Examples
 
-```
-bash shadow-me/tests/gatekeeper-guard.test.sh
-```
+`examples/` shows what a few days of Shadow Me look like for a fictional user, Sam:
 
-`tests/fixtures/` holds a sample rubric, four evidence bundles (a typo fix, a risky migration,
-an auth library upgrade, a post-deploy error spike) and a sample decision log, for trying the
-gatekeeper and the review without a real repository.
+- `home/rubric.md`: a filled-in rubric, with one real-looking precedent in *My notes*.
+- `evidence/`: four evidence bundles (a typo fix, a risky migration, an auth library upgrade,
+  a post-deploy error spike). The gatekeeper approves, blocks, blocks and asks, in that order.
+- `home/decisions.jsonl`: those four decisions with Sam's answers, ready for `/shadow-me:review`.
+
+Read them to see what a good rubric and evidence bundle look like, or point the gatekeeper and
+the review at them to try Shadow Me without a real repository.
+
+## Contributing
+
+`bash shadow-me/tests/gatekeeper-guard.test.sh` checks that the gatekeeper's read-only guard
+still refuses every write and allows the reads it needs.
