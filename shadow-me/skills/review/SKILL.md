@@ -1,6 +1,6 @@
 ---
 name: review
-description: Go through the shadow's decisions one by one with the user, mark each agree or disagree, turn the disagreements into rubric rules, and suggest which checkpoints are ready to move from shadow to auto. Use when the user runs /shadow-me:review, says "shadow review", "review my shadow", "weekly review", or after a "Shadow review due" reminder.
+description: Go through the shadow's calls one by one with the user, mark each agree or disagree, and turn the disagreements into rubric rules; suggests when a checkpoint is ready to move from shadow to auto. Use when the user runs /shadow-me:review, says "shadow review", "review my shadow" or "weekly review", or after a "Shadow review due" reminder. Do not change the rubric without the user's yes on each change.
 ---
 
 # Shadow Me review

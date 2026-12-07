@@ -1,6 +1,6 @@
 ---
 name: setup
-description: One-time interview that creates ~/.shadow-me/rubric.md, the user's written judgment that the shadow-me gatekeeper applies at checkpoints. Use when the user runs /shadow-me:setup, says "set up shadow me", or wants to add, change or remove a checkpoint or how the shadow reaches them.
+description: Write down the user's judgment as a rubric their shadow can apply: the checkpoints where they usually just say "approve", what they check at each, the times they said no, and how the shadow reaches them. Use when the user runs /shadow-me:setup, says "set up shadow me", or wants to add or change a checkpoint or the channel the shadow uses.
 ---
 
 # Shadow Me setup

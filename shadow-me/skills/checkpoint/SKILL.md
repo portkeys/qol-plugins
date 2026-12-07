@@ -1,6 +1,6 @@
 ---
 name: checkpoint
-description: Run a shadow-me checkpoint at a moment where the user would normally say "approve" (merge a PR, approve a deploy or prod hold, keep or roll back a release, pick a reading of an ambiguous ticket, or any checkpoint named in ~/.shadow-me/rubric.md). Use it whenever you are about to take such an action in any workflow and ~/.shadow-me/rubric.md exists, or when the user says "shadow this", "ask my shadow", "run the checkpoint". In shadow mode it records the user's call next to the gatekeeper's; in auto mode the gatekeeper decides and reaches the user when unsure.
+description: Run a shadow checkpoint before you merge, deploy or keep a release. A fresh, read-only gatekeeper decides the way the user would, logs its call next to theirs, and reaches them (chat, iMessage, Slack, ...) when it is not sure. Use when about to merge a PR, approve a deploy or prod hold, keep or roll back a release, settle an ambiguous ticket, or hit any checkpoint named in ~/.shadow-me/rubric.md; or when the user says "shadow this", "ask my shadow" or "run the checkpoint". Do not use it to edit the rubric.
 ---
 
 # Shadow Me: run a checkpoint

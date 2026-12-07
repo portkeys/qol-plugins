@@ -7,6 +7,13 @@ over one checkpoint at a time.
 
 > Part of `qol-plugins`, a small collection of quality-of-life Claude Code plugins.
 
+## Skills
+
+- [setup](skills/setup/SKILL.md) — Write down your judgment: checkpoints, what you check, the times you said no, how to reach you.
+- [checkpoint](skills/checkpoint/SKILL.md) — Let a read-only shadow decide at a checkpoint the way you would, and ask you when it is not sure.
+- [review](skills/review/SKILL.md) — Go through your shadow's calls one by one and turn disagreements into rules.
+- [gatekeeper](agents/gatekeeper.md) (agent) — The shadow itself: fresh context, read-only, strict JSON verdict.
+
 ## Why
 
 Coding agents write code fast. Then you become the bottleneck: reading the PR, waiting for CI,
