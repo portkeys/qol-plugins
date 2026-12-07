@@ -10,7 +10,7 @@ The rules here may be stricter than your team's rules, never looser. A team rule
 ## Settings
 
 ```yaml
-owner: Sam                # how the shadow refers to you in messages
+owner: Wen                # how the shadow refers to you in messages
 checkpoints:                    # the moments you usually just say "approve"
   merge:
     mode: shadow
