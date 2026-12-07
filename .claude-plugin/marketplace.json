@@ -9,6 +9,11 @@
       "name": "claude-code-expense",
       "source": "./claude-code-expense",
       "description": "Fills out a Concur expense report from a recurring subscription receipt PDF. Your company/team defaults are set once via /expense-setup. Stops before Submit for manual approval."
+    },
+    {
+      "name": "shadow-me",
+      "source": "./shadow-me",
+      "description": "Teach a coding agent your judgment at the moments you usually just say \"approve\". A read-only gatekeeper shadows your decisions, you review where it agreed, and you hand over checkpoints one at a time. It reaches you when it is not sure."
     }
   ]
 }
