@@ -1,0 +1,8 @@
+{
+  "name": "shadow-me",
+  "version": "0.1.0",
+  "description": "Teach an agent your judgment at the moments you usually just say \"approve\" (merge, deploy, accept a review). A read-only gatekeeper shadows your decisions, you review where it agreed or not, and the rules it learned let you hand over checkpoints one at a time.",
+  "author": {
+    "name": "Wen Yang"
+  }
+}
