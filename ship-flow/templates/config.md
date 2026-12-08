@@ -41,7 +41,8 @@ repos:
 | `gated` | a CI pipeline deploys to staging, then waits at a manual approval before prod | `merge`, `deploy`, `post_deploy` |
 
 Add one entry under `repos:` for each repository that differs from `default`, keyed by
-`owner/name`.
+`owner/name`. A repo entry may also override `tracker` (`linear` or `github`) and
+`review_bot` for that repository.
 
 ## Pipeline notes
 
