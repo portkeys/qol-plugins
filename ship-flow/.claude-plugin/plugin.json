@@ -1,0 +1,8 @@
+{
+  "name": "ship-flow",
+  "version": "0.1.0",
+  "description": "An engineering flow for coding agents: discussion to ticket, ticket to PR, review comments, merge and deploy watching, and whole epics shipped in waves. One setup makes it yours (Linear or GitHub Issues, your branch and PR conventions, your deploy pipeline). Works with shadow-me for the approve moments.",
+  "author": {
+    "name": "Wen Yang"
+  }
+}

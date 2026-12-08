@@ -14,6 +14,11 @@
       "name": "shadow-me",
       "source": "./shadow-me",
       "description": "Teach a coding agent your judgment at the moments you usually just say \"approve\". A read-only gatekeeper shadows your decisions, you review where it agreed, and you hand over checkpoints one at a time. It reaches you when it is not sure."
+    },
+    {
+      "name": "ship-flow",
+      "source": "./ship-flow",
+      "description": "An engineering flow for coding agents: discussion to ticket, ticket to PR, review comments, merge and deploy watching, and whole epics shipped in waves. One setup makes it yours (Linear or GitHub Issues, your conventions, your deploy pipeline). Works with shadow-me for the approve moments."
     }
   ]
 }
